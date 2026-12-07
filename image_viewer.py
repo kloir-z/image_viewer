@@ -99,6 +99,7 @@ class ImageViewer(QWidget):
             self.grid_columns = config.get("grid_columns", 5)
             self.start_maximized = config.get("maximized", False)
             self.excluded_seed_file = config.get("excluded_seed_file", None)
+            self.fit_to_window = config.get("fit_to_window", False)
             # 旧フォーマットから新フォーマットへの移行
             migrated_history = {}
             for key, value in history.items():
@@ -121,6 +122,7 @@ class ImageViewer(QWidget):
             self.grid_columns = 5
             self.start_maximized = False
             self.excluded_seed_file = None
+            self.fit_to_window = False
 
         self.history = OrderedDict(history)
 
@@ -276,6 +278,11 @@ class ImageViewer(QWidget):
         if self.images:
             self.display_pixmap()
 
+    def toggle_fit_to_window(self):
+        # 小さい画像も拡大して、縦か横をウィンドウいっぱいに表示するかを切り替える
+        self.fit_to_window = not self.fit_to_window
+        self.reset_zoom()
+
     def wheelEvent(self, event):
         if self.grid_mode:
             return
@@ -340,6 +347,8 @@ class ImageViewer(QWidget):
             self.reload_current_dir()
         elif event.key() == Qt.Key_S:
             self.cycle_sort_mode()
+        elif event.key() == Qt.Key_W:
+            self.toggle_fit_to_window()
         elif event.key() == Qt.Key_Delete:
             self.delete_and_exclude_current()
         elif event.key() == Qt.Key_Z and event.modifiers() & Qt.ControlModifier:
@@ -469,6 +478,9 @@ class ImageViewer(QWidget):
         # 原寸表示モードの場合
         if self.is_original_size:
             base_pixmap = self.pixmap
+        # 画面に合わせるモード: 小さい画像も拡大して、縦か横をウィンドウいっぱいにする
+        elif self.fit_to_window:
+            base_pixmap = self.pixmap.scaled(self.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation)
         # 通常モード: 基準サイズを決定（ウィンドウより大きければ縮小、小さければ原寸）
         elif self.pixmap.width() > self.width() or self.pixmap.height() > self.height():
             base_pixmap = self.pixmap.scaled(self.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation)
@@ -953,6 +965,12 @@ class ImageViewer(QWidget):
                 act.triggered.connect(lambda _, m=mode: self.set_sort_mode(m))
                 sort_menu.addAction(act)
 
+            fit_action = QAction("画面に合わせて拡大 (W)", self)
+            fit_action.setCheckable(True)
+            fit_action.setChecked(self.fit_to_window)
+            fit_action.triggered.connect(self.toggle_fit_to_window)
+            context_menu.addAction(fit_action)
+
             pickup_action = QAction("ファイル名の記録", self)
             pickup_action.triggered.connect(self.pickup_current_image)
             context_menu.addAction(pickup_action)
@@ -1431,6 +1449,7 @@ class ImageViewer(QWidget):
             "suppress_missing_file_warning": self.suppress_missing_file_warning,
             "grid_columns": self.grid.columns,
             "excluded_seed_file": self.excluded_seed_file,
+            "fit_to_window": self.fit_to_window,
         }
         with open(self.config_path, "w") as f:
             json.dump(config, f)

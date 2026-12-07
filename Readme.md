@@ -109,6 +109,7 @@ Double-clicking the image will then open it directly in this viewer.
 - **Ctrl + mouse wheel**: zoom in/out centered at the cursor position
 - **Left-button drag**: pan when zoomed in
 - **Triple click**: toggle original (1:1) size
+- **W / 画面に合わせて拡大**: toggle fit-to-window mode. Normally images smaller than the window are shown at their original size; in this mode they are scaled up so their width or height fills the window. The setting is saved in `config.json`
 - **Double click**: reset zoom and pan
 - **EXIF rotation**: images are auto-rotated based on EXIF Orientation metadata
 
@@ -125,6 +126,7 @@ Double-clicking the image will then open it directly in this viewer.
 - **ファイル名の記録**: append the current image's relative path to a per-session pickup file (`imageviewer_pickup_YYYYMMDD_HHMMSS.txt` in the root directory). Useful for marking files for later batch processing.
 - **一覧表示 / 1枚表示に戻る**: toggle the thumbnail grid view (also on Escape); single-click selects, double-click or Enter opens, Ctrl+wheel changes the column count
 - **並べ替え**: sort by folder, filename, or seed (also cycled with the S key)
+- **画面に合わせて拡大 (W)**: toggle fit-to-window mode (checkable)
 - **画像とJSONを削除しseedを除外 (Del)**: move the current image (and its sidecar JSON) to an app-managed trash and record the seed — no confirmation dialog; **削除を元に戻す (Ctrl+Z)** restores it. Anything not restored goes to the Windows Recycle Bin when the app closes
 - **エクスプローラーで開く**: open the current image's containing folder in the system file explorer
 
@@ -147,3 +149,4 @@ Double-clicking the image will then open it directly in this viewer.
 - `grid_columns`: column count of the thumbnail grid view
 - `suppress_missing_file_warning`: whether the "file not found" dialog has been silenced
 - `excluded_seed_file`: where recorded seeds are appended on delete
+- `fit_to_window`: whether fit-to-window mode (W) is on
